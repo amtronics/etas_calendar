@@ -1,17 +1,56 @@
-# boilerplate for application startup:
+#!/usr/bin/env python3
+# -*- coding:utf-8 -*-
+###
+# Created Date: Wednesday, September 8th 2021, 11:00:54 am
+# Author: Amin Gholamzadeh
+# -----
+# Last Modified: Wed Sep 08 2021
+# Modified By: Amin Gholamzadeh
+# -----
+# Copyright (c) 2021 @amtronics
+# 
+# -----
+# HISTORY:
+# Date      	By	Comments
+# ----------	---	----------------------------------------------------------
+###
+
+
 import argparse, logging
+from date.calendar import calendar
 
 # set up the log message format to give the date/time and the severity, as well as the actual message
-logging.basicConfig(format='[%(asctime)s][%(levelname)s] %(message)s', level=logging.DEBUG)
+logging.basicConfig(format='[%(asctime)s][%(levelname)s] %(message)s')
+
+
+#validate filename input
+def htmlfile(value):
+    if not value.endswith('.html'):
+        raise argparse.ArgumentTypeError(
+            'argument filename must be of type *.html')
+    return value
+
+#validate year input
+def validyear(value):
+  try:
+    year = int (value)
+    if year < 1582:
+      raise Exception
+  
+  except:
+    raise argparse.ArgumentTypeError('argument year must be a valid number greater than 1582')
+  else:
+    return year
+
 
 def parseArgs():
   '''Sets up argument parser for command line arguments and generates help text for -h/--help args'''
   # configure parser
-  parser = argparse.ArgumentParser(description='Application Title Here')
-  parser.add_argument('--logging', metavar='logging-level', choices=['debug','info','warning','error','critical'], default='info', help='sets the logging level')
-  # add more arguments here; lots of documentation and examples in the python lib documentation
-  
-  # actually parse the arguments
+  parser = argparse.ArgumentParser(description='ETAS Calendar')
+  parser.add_argument('--logging', metavar='logging-level', choices=['debug','info','warning','error','critical'], default='debug')
+  parser.add_argument('filename', default='calendar.html', type=htmlfile)
+  parser.add_argument('year', type=validyear)
+
   args = parser.parse_args()
   
   # update logging configuration:
@@ -21,22 +60,32 @@ def parseArgs():
   logging.debug( 'parsed arguments: {}'.format( args ) )
   
   return args
+
   
 def main():
   # parse arguments, then go off and do what we're here for:
   args = parseArgs()
   
-  # stuff here
-  
+  dt = calendar (2021)
+  ret = dt.create_month (12)
+  logging.info (ret)
+
+
+
+
+
+
+
+
+
   # done:
   return
 
-# put other functions/classes/whatevs here  
+
+
 
 # catch handler for if we're invoked as 
-#
-#   python <script_name>.py
-#
+# python <script_name>.py
 if __name__ == '__main__':
   main()
 
