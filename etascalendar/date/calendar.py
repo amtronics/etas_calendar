@@ -16,9 +16,7 @@
 ###
 
 import logging
-from date_utils import dateUtils
-
-logging.basicConfig(format='[%(asctime)s][%(levelname)s] %(message)s', level=logging.INFO)
+from .date_utils import dateUtils
 
 class calendar ():
     MONTHNAMES = [None, "Jan", "Feb", "Mar", "Apr", "May", "Jun",
@@ -26,7 +24,7 @@ class calendar ():
     DAYNAMES = [None, "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 
     def __init__(self, year):
-        self.utils = date_utils.dateUtils ()
+        self.utils = dateUtils ()
         self.year = year
 
     def create_month (self, month):
@@ -63,5 +61,5 @@ class calendar ():
 
         logging.debug (month_list)
         
-        ret = {'days': month_list, 'month_name': self.MONTHNAMES [month]}
+        ret = {'table_body': month_list, 'month_name': self.MONTHNAMES [month]}
         return  (ret)

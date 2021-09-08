@@ -18,6 +18,7 @@
 
 import argparse, logging
 from date.calendar import calendar
+from encode.html import HTMLEncoder
 
 # set up the log message format to give the date/time and the severity, as well as the actual message
 logging.basicConfig(format='[%(asctime)s][%(levelname)s] %(message)s')
@@ -47,7 +48,7 @@ def parseArgs():
   '''Sets up argument parser for command line arguments and generates help text for -h/--help args'''
   # configure parser
   parser = argparse.ArgumentParser(description='ETAS Calendar')
-  parser.add_argument('--logging', metavar='logging-level', choices=['debug','info','warning','error','critical'], default='debug')
+  parser.add_argument('--logging', metavar='logging-level', choices=['debug','info','warning','error','critical'], default='info')
   parser.add_argument('filename', default='calendar.html', type=htmlfile)
   parser.add_argument('year', type=validyear)
 
@@ -65,15 +66,16 @@ def parseArgs():
 def main():
   # parse arguments, then go off and do what we're here for:
   args = parseArgs()
-  
-  dt = calendar (2021)
-  ret = dt.create_month (12)
-  logging.info (ret)
+  dt = calendar (args.year)
+  month_list = dt.create_month (12)
+
+  enc = HTMLEncoder ()
+  enc.add_html_body (month_list['table_body'])
+  content = enc.get_html ()
 
 
-
-
-
+  with open('helloworld.html','w') as f:
+    f.write (content)
 
 
 
