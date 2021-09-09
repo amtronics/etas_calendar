@@ -17,8 +17,7 @@
 
 
 import argparse, logging
-from date.calendar import calendar
-from encode.html import HTMLCalendar
+import html_calendar
 
 # set up the log message format to give the date/time and the severity, as well as the actual message
 logging.basicConfig(format='[%(asctime)s][%(levelname)s] %(message)s')
@@ -67,15 +66,18 @@ def main():
   # parse arguments, then go off and do what we're here for:
   #args = parseArgs()
 
-  dt = calendar ()
-  starting_week,  yeardayscalendar = dt.yeardayscalendar (2021)
+  arg_year = 2021
 
-  html = HTMLCalendar (yeardayscalendar, starting_week, 2021, index=0)
-  content = html.formatmonth (1)
+  page = html_calendar.calendarPage ()
+  for year in range (arg_year-1, arg_year+2):
+    cal = html_calendar.HTMLCalendar (year)
+    content = cal.formatyear ()
+    page.add_table (content)
 
 
-  with open(r'etascalendar\test\test.html','w') as f:
-    f.write (content)
+  content = page.get_html_page ()
+  with open(r'etascalendar\test\test.html','wb') as f:
+   f.write (content)
 
 
 

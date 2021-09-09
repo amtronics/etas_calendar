@@ -24,10 +24,10 @@ install_depends = []     # cross-platform packages
 setup(
     name='etas',
     url='etascalendar',
-    version='x',
+    version='0.4',
     description='x',
-    author="Amin Gholamzadeh, Alex Creswell",
-    author_email="amin.",
+    author="Amin Gholamzadeh",
+    author_email="amin.gholamzadeh@icloud.com",
     platforms=["any"],
     classifiers=[
         "Development Status :: Beta",

@@ -30,7 +30,7 @@
             "request": "launch",
             "program": "${file}",
             "console": "integratedTerminal",
-            "args": ["ass.html" , "2021"]
+            "args": ["test.html" , "2021"]
         }
     ]
 }

@@ -16,28 +16,27 @@
 ###
 
 import logging
-from .date_utils import dateUtils
+from etascalendar.html_calendar.date_utils import dateUtils
 from itertools import repeat
 
 #MUST RETURN STARTING WEEK NUMBER
 
-class calendar (object):
+class baseCalendar (object):
     """
-    Base calendar class. This class doesn't do any formatting. It simply
-    provides data to subclasses.
+    Base calendar class. 
     """
     January = 1
 
     def __init__(self) -> None:
-        self.utils = dateUtils ()
+        self.__utils = dateUtils ()
 
 
-    def monthdays(self, year, month):
+    def _monthdays(self, year, month):
         """
         year, month -> iterator for one month yielding day numbers. 
         For days outside the specified month the day number is -1; 
         """
-        day1, ndays = self.utils.monthrange(year, month)
+        day1, ndays = self.__utils.monthrange(year, month)
         days_before = day1 % 7
         yield from repeat(-1, days_before)
         yield from range(1, ndays + 1)
@@ -45,23 +44,25 @@ class calendar (object):
         yield from repeat(-1, days_after)
 
 
-    def monthdayscalendar(self, year, month):
+    def _monthdayscalendar(self, year, month):
         """
         year, month -> A matrix (list of lists) representing a month's calendar.
         Each row represents a week; days outside this month are -1.
         """
-        days = list(self.monthdays(year, month))
+        days = list(self._monthdays(year, month))
         return [ days[i:i+7] for i in range(0, len(days), 7) ]
 
 
-    def yeardayscalendar(self, year):
+    def _yeardayscalendar(self, year):
         """
-        year -> A Tuple containing (starting week number, 
-        matrix (3D list of list of lists)  representing a year's calendar)
+        year -> A matrix (3D list of list of lists)  representing a year's calendar
         """
         months = [
-            self.monthdayscalendar(year, i)
+            self._monthdayscalendar(year, i)
             for i in range(self.January, self.January+12)
         ]
-        return (self.utils.initial_week_number (year), months)
+        return (months)
+    
+    def _first_week_number (self, year):
+        return (self.__utils.initial_week_number (year))
 
