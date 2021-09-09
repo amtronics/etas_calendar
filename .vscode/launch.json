@@ -1,0 +1,36 @@
+/*
+ * Created Date: Thursday, September 9th 2021, 11:44:06 am
+ * Author: Amin Gholamzadeh
+ * -----
+ * Last Modified: Thu Sep 09 2021
+ * Modified By: Amin Gholamzadeh
+ * -----
+ * Copyright (c) 2021 @amtronics
+ * 
+ * -----
+ * HISTORY:
+ * Date      	By	Comments
+ * ----------	---	----------------------------------------------------------
+ */
+
+
+
+
+
+
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Python: Current File",
+            "type": "python",
+            "request": "launch",
+            "program": "${file}",
+            "console": "integratedTerminal",
+            "args": ["test.html" , "2021"]
+        }
+    ]
+}

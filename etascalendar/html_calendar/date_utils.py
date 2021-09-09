@@ -4,7 +4,7 @@
 # Created Date: Wednesday, September 8th 2021, 4:57:28 pm
 # Author: Amin Gholamzadeh
 # -----
-# Last Modified: Wed Sep 08 2021
+# Last Modified: Thu Sep 09 2021
 # Modified By: Amin Gholamzadeh
 # -----
 # Copyright (c) 2021 @amtronics
@@ -15,18 +15,25 @@
 # ----------	---	----------------------------------------------------------
 ###
 
+import logging
+
 class dateUtils ():
     '''
     Utility functions, adapted from Python's Demo/classes/Dates.py, which
     also assumes the current Gregorian calendar indefinitely extended in
     both directions. The code here calls January 1 of year 1 day number 1. 
     '''
+    MINYEAR = 1
+    MAXYEAR = 9999
+    February = 2
 
     def __init__(self):
         ### create the constants ###
+
         # -1 is a placeholder for indexing purposes.
+        # Number of days per month (except for February in leap years)
         self._DAYS_IN_MONTH = [-1, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
-        self._DAYS_BEFORE_MONTH = [-1]  # -1 is a placeholder for indexing purposes.
+        self._DAYS_BEFORE_MONTH = [-1] 
         
         dbm = 0
         for dim in self._DAYS_IN_MONTH[1:]:
@@ -63,46 +70,48 @@ class dateUtils ():
         assert 1 <= month <= 12, 'month must be in 1..12'
         return self._DAYS_BEFORE_MONTH[month] + (month > 2 and self._is_leap(year))
 
-    def _total_day_count (self, year, month, day):
+    def _ord_day_count (self, year, month, day):
         "year, month, day -> ordinal day, considering 01-Jan-0001 as day 1."
         assert 1 <= month <= 12, 'month must be in 1..12'
-        dim = self.days_in_month(year, month)
+        dim = self._days_in_month(year, month)
         assert 1 <= day <= dim, ('day must be in 1..%d for the year' % dim)
         return (self._days_before_year(year) +
                 self._days_before_month(year, month) +
                 day)
 
-    def _isoweek1monday(self, year):
-        "year -> returns the day number of the Monday starting week 1"
-        THURSDAY = 3
-        firstday = self._total_day_count(year, 1, 1)
-        firstweekday = (firstday + 6) % 7  # See weekday() 
-        week1monday = firstday - firstweekday
-        if firstweekday > THURSDAY:
-            week1monday += 7
-        return week1monday
-        
-    def days_in_month(self, year, month):
+       
+    def _days_in_month(self, year, month):
         "year, month -> number of days in that month in that year."
         assert 1 <= month <= 12, month
-        if month == 2 and self._is_leap(year):
+        if month == self.February and self._is_leap(year):
             return 29
         return self._DAYS_IN_MONTH[month]
 
-    def week_data (self, year, month, day=1):
-        """year, month, day -> Returns tuple containing week number and week day
+    def _weekday(self, year, month, day):
+        "year, month, day -> day of the week, where Monday == 0 ... Sunday == 6."
+        
+        if not self.MINYEAR <= year <= self.MAXYEAR:
+            raise Exception ("Invalid Year")
 
-        The first ISO week of the year is the (Mon-Sun) week
-        containing the year's first Thursday; 
+        return (self._ord_day_count(year, month, day) + 6) % 7
+
+
+    def monthrange(self, year, month):
+        """year, month -> weekday for day1 (0-6 ~ Mon-Sun) and number of days (28-31)"""
+
+        day1 = self._weekday(year, month, 1)
+        ndays = self._days_in_month (year, month)
+        return day1, ndays
+
+
+
+    def initial_week_number(self,year):
+        """ year -> starting week number for the year (0 or 1) 
+        If Year starts after Thursday, starting week is #0, else it's #1
         """
+        THURSDAY = 3
+        firstday = self._ord_day_count(year, 1, 1)
+        firstweekday = (firstday + 6) % 7  
 
-        week1monday = self._isoweek1monday(year)
-        today = self._total_day_count(year, month, day)
-
-        # Internally, week and day have origin 0
-        week, day = divmod(today - week1monday, 7)
-        if week >= 52:
-            if today >= self._isoweek1monday(year+1):
-                week = 0
-
-        return (week+1, day+1)
+        return int (not (firstweekday > THURSDAY))
+        
