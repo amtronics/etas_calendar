@@ -4,7 +4,7 @@
 # Created Date: Wednesday, September 8th 2021, 11:22:09 am
 # Author: Amin Gholamzadeh
 # -----
-# Last Modified: Wed Sep 08 2021
+# Last Modified: Thu Sep 09 2021
 # Modified By: Amin Gholamzadeh
 # -----
 # Copyright (c) 2021 @amtronics
@@ -17,49 +17,51 @@
 
 import logging
 from .date_utils import dateUtils
+from itertools import repeat
 
-class calendar ():
-    MONTHNAMES = [None, "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-                            "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-    DAYNAMES = [None, "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+#MUST RETURN STARTING WEEK NUMBER
 
-    def __init__(self, year):
+class calendar (object):
+    """
+    Base calendar class. This class doesn't do any formatting. It simply
+    provides data to subclasses.
+    """
+    January = 1
+
+    def __init__(self) -> None:
         self.utils = dateUtils ()
-        self.year = year
 
-    def create_month (self, month):
-        """month -> A list of strings to fill the monthly table with
 
-        The list contains entries for the week numbers and the 
-        weekdays for the whole month and is produced as follows:
-        [Wk#, Mo, Tu, We, Th, Fr, Sa, Su, Wk#, Mo, Tue, ...]
+    def monthdays(self, year, month):
         """
+        year, month -> iterator for one month yielding day numbers. 
+        For days outside the specified month the day number is -1; 
+        """
+        day1, ndays = self.utils.monthrange(year, month)
+        days_before = day1 % 7
+        yield from repeat(-1, days_before)
+        yield from range(1, ndays + 1)
+        days_after = (- day1 - ndays) % 7
+        yield from repeat(-1, days_after)
 
-        days_in_month = self.utils.days_in_month (self.year, month)
 
-        #Get the week nmber of the first week and
-        #which day of the week is first day of this month
-        week_number, first_weekday = self.utils.week_data (self.year, month)
+    def monthdayscalendar(self, year, month):
+        """
+        year, month -> A matrix (list of lists) representing a month's calendar.
+        Each row represents a week; days outside this month are -1.
+        """
+        days = list(self.monthdays(year, month))
+        return [ days[i:i+7] for i in range(0, len(days), 7) ]
 
-        ### Add First Week number and the pre-padding
-        month_list = []
-        month_list.append ("Wk" +str(week_number))
-        month_list.extend ((first_weekday - 1) * [""])
 
-        
-        day=1
-        while day <= days_in_month:
-            if (day+first_weekday-1) % 7 == 1:
-                #Triggers if the day is Monday
-                week_number += 1
-                month_list.append ("Wk" +str (week_number))
-            month_list.append (day)
-            day += 1
+    def yeardayscalendar(self, year):
+        """
+        year -> A Tuple containing (starting week number, 
+        matrix (3D list of list of lists)  representing a year's calendar)
+        """
+        months = [
+            self.monthdayscalendar(year, i)
+            for i in range(self.January, self.January+12)
+        ]
+        return (self.utils.initial_week_number (year), months)
 
-        #post-padding with blanks to ensure each table row would be the  same size
-        month_list.extend ((8 - len (month_list) % 8) * [""])
-
-        logging.debug (month_list)
-        
-        ret = {'table_body': month_list, 'month_name': self.MONTHNAMES [month]}
-        return  (ret)
