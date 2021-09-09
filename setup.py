@@ -22,7 +22,7 @@ install_depends = []     # cross-platform packages
 
 
 setup(
-    name='etas',
+    name='etas-calendar',
     url='etascalendar',
     version='0.4',
     description='x',
@@ -39,12 +39,7 @@ setup(
     packages=find_packages(exclude=['test', "tests"]),
     include_package_data=True,
     zip_safe=False,
-    install_requires=install_depends,
-#    entry_points={
-#        'console_scripts': [
-#            'cohi = cohi.main:main',
-#        ],
-#    }
+    install_requires=install_depends
 )
 
 # eof
