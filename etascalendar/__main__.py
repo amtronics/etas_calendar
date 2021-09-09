@@ -64,19 +64,19 @@ def parseArgs():
   
 def main():
   # parse arguments, then go off and do what we're here for:
-  #args = parseArgs()
-
-  arg_year = 2021
-
+  args = parseArgs()
+  
   page = html_calendar.calendarPage ()
-  for year in range (arg_year-1, arg_year+2):
+  for year in range (args.year-1, args.year+2):
     cal = html_calendar.HTMLCalendar (year)
     content = cal.formatyear ()
     page.add_table (content)
 
+    del cal
+
 
   content = page.get_html_page ()
-  with open(r'etascalendar\test\test.html','wb') as f:
+  with open(args.filename,'wb') as f:
    f.write (content)
 
 
