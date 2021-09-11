@@ -4,7 +4,7 @@
 # Created Date: Wednesday, September 8th 2021, 11:21:46 am
 # Author: Amin Gholamzadeh
 # -----
-# Last Modified: Thu Sep 09 2021
+# Last Modified: Sat Sep 11 2021
 # Modified By: Amin Gholamzadeh
 # -----
 # Copyright (c) 2021 @amtronics
@@ -19,7 +19,7 @@ from etascalendar.html_calendar.base_calendar import baseCalendar
 
 class HTMLCalendar (baseCalendar):
     '''
-    Generates HTML code for the calendar
+    Inherits from baseCalendar and implements formatting for HTML Calendar page
     '''
     MONTHNAMES = [-1, "Jan", "Feb", "Mar", "Apr", "May", "Jun",
                             "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
@@ -27,7 +27,7 @@ class HTMLCalendar (baseCalendar):
     
     def __init__ (self, year):
         '''
-        Requires year-days-calendar, starting week (0,1), year number (int) 
+        year number (int) -> None
         '''
         baseCalendar.__init__ (self)
 
@@ -118,8 +118,7 @@ class HTMLCalendar (baseCalendar):
 
     def formatyear(self):
         """
-        Return a formatted year as a table of tables.
-        All months are under one column
+        Return a formatted year as a table of tables. All 12 months are under one column
         """
         v = []
         A = v.append
@@ -139,13 +138,19 @@ class HTMLCalendar (baseCalendar):
 
 
 class calendarPage ():
+    '''
+    Provides formatting for the HTML Page containing multiple yearly calendars
+    '''
     def __init__(self):
         self._header = [] 
         self._body = []
-
         self._add_header ()
 
     def _add_header (self):
+        """
+        Add HTML page Headers. 
+        TODO: Check all the header tags are fit for purpose and have functional relevance
+        """
         A = self._header.append
         
         A('<?xml version="1.0"?>\n')
@@ -160,10 +165,18 @@ class calendarPage ():
         A('<body>\n') 
         A('<table>\n')
 
-    def add_table (self, content):
+    def add_table (self, content) -> None:
+        '''
+        yearly calendar html code (content) -> None
+        adds a column in the page, to the right of previous column for the previous year.
+        NB: There's no hard-coded limit enforced by this class on number of yearly calendars in each page        
+        '''
         self._body.append ('<td>%s</td>' % content)
 
     def get_html_page (self):
+        '''
+        returns the html code for the whole page containing multiple yearly calendars
+        '''
         self._body.append ('</table>\n')
         self._body.append ('</body>\n')
         self._body.append ('</html>\n')
